@@ -21,3 +21,7 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/drawio/*_preview.png
+work/
+logs/
+*.tgz
+label_camera_ready.zip

@@ -1,0 +1,55 @@
+E4. FORMAL CONTRAINDICATIONS VS. WARNINGS
+
+==============================================================================
+A. WHAT THE SENTENCE THAT NAMES A CONTRAINDICATION FACT SAYS
+==============================================================================
+  model judge, every named contraindication fact (% [95% Wilson CI])
+  corpus                  n            must not use        warning/caution   treats  no link
+  Wikipedia             138       13.8 [ 9.0, 20.5]      78.3 [70.7, 84.3]     6.5%     1.4%
+  PubMed abstracts      186        0.5 [ 0.1,  3.0]      86.0 [80.3, 90.3]     5.4%     8.1%
+  FDA label, whole      324        9.6 [ 6.8, 13.3]      81.2 [76.6, 85.1]     2.8%     6.5%
+
+  4 annotators, majority label, audit sample of named sentences
+  relation          corpus         n   must not use   warning   treats  no link
+  contraindication  wikipedia     39          10.3%     82.1%     5.1%     2.6%
+  contraindication  label         36          11.1%     83.3%     2.8%     2.8%
+  indication        wikipedia     39           0.0%      0.0%    97.4%     2.6%
+  indication        label         40           0.0%     10.0%    80.0%    10.0%
+
+==============================================================================
+B. COVERAGE AND WITHIN-DRUG ODDS RATIO UNDER EACH DEFINITION
+==============================================================================
+  An indication counts when the judge reads 'treats'. OR is indication /
+  contraindication within drug (Mantel-Haenszel, RBG 95% CI); 'equal edges' is
+  the conditional-logit OR at equal edge counts (see E1).
+
+  Wikipedia  (facts: 1,722 indication, 1,722 contraindication)
+  definition                        ind %  contra %   OR [95% CI]           p          equal edges OR [95% CI]
+  named (paper's measure)           18.41      8.01   2.68 [2.16, 3.34]     9.8e-20    1.64 [1.21, 2.20]
+  any limit: formal or warning      17.19      7.38   2.70 [2.15, 3.39]     7.9e-19    1.57 [1.15, 2.15]
+  formal contraindication only      17.19      1.10   18.68 [11.43, 30.54]  6.5e-60    11.13 [6.19, 20.02]
+  warning or precaution only        17.19      6.27   3.25 [2.56, 4.13]     1.0e-23    1.91 [1.38, 2.64]
+
+  PubMed abstracts  (facts: 1,722 indication, 1,722 contraindication)
+  definition                        ind %  contra %   OR [95% CI]           p          equal edges OR [95% CI]
+  named (paper's measure)           25.61     10.80   2.83 [2.34, 3.41]     1.7e-29    1.64 [1.27, 2.12]
+  any limit: formal or warning      17.83      9.35   2.09 [1.71, 2.57]     2.8e-13    1.22 [0.91, 1.62]
+  formal contraindication only      17.83      0.06   460.00 [58.01, 3647.67]6.4e-76    too few named facts
+  warning or precaution only        17.83      9.29   2.11 [1.72, 2.58]     1.8e-13    1.21 [0.91, 1.61]
+
+  FDA label, whole  (facts: 1,416 indication, 1,416 contraindication)
+  definition                        ind %  contra %   OR [95% CI]           p          equal edges OR [95% CI]
+  named (paper's measure)           23.73     22.88   1.05 [0.88, 1.25]     0.620      0.75 [0.59, 0.97]
+  any limit: formal or warning      18.86     20.76   0.88 [0.73, 1.07]     0.211      0.60 [0.45, 0.79]
+  formal contraindication only      18.86      2.19   10.32 [6.98, 15.25]   6.2e-47    11.64 [6.20, 21.85]
+  warning or precaution only        18.86     18.57   1.02 [0.84, 1.24]     0.883      0.66 [0.50, 0.87]
+
+==============================================================================
+C. WHERE IN THE FDA LABEL (name match, tiers 0 to 2)
+==============================================================================
+  contraindication  n=1,416: whole label 22.88%, Contraindications section  2.61%
+                    of the 324 facts the label names, 37 (11.4%) are named in the Contraindications section
+  indication        n=1,416: whole label 23.73%, Indications and Usage section 19.07%
+                    of the 336 facts the label names, 270 (80.4%) are named in the Indications and Usage section
+
+
