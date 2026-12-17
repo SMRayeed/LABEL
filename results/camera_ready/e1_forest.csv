@@ -1,0 +1,19 @@
+graph,corpus,estimate,or,lo,hi,p,drugs
+PrimeKG,Wikipedia,within_drug,2.429,1.982,2.976,1.9492625460398802e-18,574
+PrimeKG,Wikipedia,clogit_adj,1.431,1.079,1.898,0.012742976159842186,333
+PrimeKG,Wikipedia,matched_1.5x,1.488,0.929,2.384,0.12550647143746915,102
+PrimeKG,PubMed abstracts,within_drug,2.766,2.297,3.33,5.472554978829234e-29,574
+PrimeKG,PubMed abstracts,clogit_adj,1.601,1.241,2.064,0.00028864165385938815,398
+PrimeKG,PubMed abstracts,matched_1.5x,1.952,1.303,2.924,0.0012130588864299036,102
+PrimeKG,Wikipedia + PubMed,within_drug,2.187,1.848,2.589,1.7132784624526366e-20,574
+PrimeKG,Wikipedia + PubMed,clogit_adj,1.401,1.114,1.762,0.003932974013561906,439
+PrimeKG,Wikipedia + PubMed,matched_1.5x,1.519,1.043,2.213,0.034764150862916496,102
+PrimeKG,"FDA label, whole",within_drug,1.05,0.88,1.254,0.6202362098269243,472
+PrimeKG,"FDA label, whole",clogit_adj,0.754,0.586,0.97,0.02818969022962439,359
+PrimeKG,"FDA label, whole",matched_1.5x,0.804,0.522,1.24,0.38102690258680494,79
+Hetionet,Wikipedia,within_drug,2.477,1.207,5.083,0.016930720477944104,51
+Hetionet,Wikipedia,clogit_adj,2.302,1.124,4.711,0.022551586958864056,34
+Hetionet,Wikipedia,matched_1.5x,1.125,0.329,3.844,0.8981889276731163,19
+PrimeKG,Wikipedia / whole label,ratio_of_odds_ratios,2.284,1.917,2.761,0.0002,472
+PrimeKG,PubMed abstracts / whole label,ratio_of_odds_ratios,2.542,2.142,3.067,0.0002,472
+PrimeKG,Wikipedia + PubMed / whole label,ratio_of_odds_ratios,2.022,1.742,2.387,0.0002,472

@@ -1,0 +1,74 @@
+E5. OLMo-2 PRE-TRAINING DATA (olmo-mix-1124, via infini-gram)
+index v4_olmo-mix-1124_llama, co-occurrence window 100 tokens; 3,444 facts, 1614 co-occurrence counts estimated by the API from a sample
+
+==============================================================================
+1. DRUG AND DISEASE CO-OCCUR IN THE PRE-TRAINING DATA
+==============================================================================
+  at least   1 co-occurrence(s): indication  63.5% (n=1,722), contraindication  49.9% (n=1,722)
+      within-drug OR 1.86 [1.61, 2.15]  p=1.5e-17;  at equal edge counts 1.65 [1.34, 2.02]
+  at least  10 co-occurrence(s): indication  50.2% (n=1,722), contraindication  38.4% (n=1,722)
+      within-drug OR 1.70 [1.48, 1.97]  p=2.0e-13;  at equal edge counts 1.40 [1.15, 1.72]
+  at least 100 co-occurrence(s): indication  35.9% (n=1,722), contraindication  22.9% (n=1,722)
+      within-drug OR 2.01 [1.72, 2.36]  p=2.0e-18;  at equal edge counts 1.47 [1.17, 1.84]
+  indication        co-occurrences: median 11, 25th to 75th percentile 0 to 643
+  contraindication  co-occurrences: median 0, 25th to 75th percentile 0 to 76
+
+  facts named in Wikipedia + PubMed, by co-occurrence in the pre-training data
+      co-occur at least once   n= 1952  named in prose  37.4%
+      never co-occur           n= 1492  named in prose   2.9%
+
+==============================================================================
+2. ACCURACY BY CO-OCCURRENCE BAND: five-option probe, paper stems (OLMo-2-1124-7B-Instruct)
+==============================================================================
+  co-occurrences                      indication              contraindication
+  0                   27.8% [24.5, 31.5] n=629      18.5% [16.1, 21.3] n=863  
+  1 to 9              43.0% [36.7, 49.5] n=228      41.1% [34.5, 48.1] n=197  
+  10 to 99            52.4% [46.2, 58.6] n=246      37.8% [32.2, 43.8] n=267  
+  100 to 999          59.9% [53.6, 65.9] n=242      40.1% [34.2, 46.2] n=252  
+  1,000+              69.8% [64.9, 74.2] n=377      44.1% [36.2, 52.2] n=143  
+  overall: indication 47.0%, contraindication 29.4%
+
+  3. logistic regression of a correct answer (SE clustered by drug)
+    M0 relation              indication OR 2.13 [1.83, 2.50]  p=2.2e-21
+    M1 + log co-occurrence   indication OR 1.80 [1.53, 2.12]  p=2.1e-12;  log co-occurrence +0.178 (p=3.1e-56)
+                             share of the relation gap (log odds) accounted for: 22%
+    M2 + name frequencies    indication OR 1.70 [1.44, 2.01]  p=3.3e-10;  log co-occurrence +0.218 (p=3.5e-37)
+                             share of the relation gap (log odds) accounted for: 30%
+
+==============================================================================
+2. ACCURACY BY CO-OCCURRENCE BAND: five-option probe, shared_frame stems (OLMo-2-1124-7B-Instruct)
+==============================================================================
+  co-occurrences                      indication              contraindication
+  0                   28.8% [25.4, 32.4] n=629      16.8% [14.5, 19.4] n=863  
+  1 to 9              46.5% [40.1, 53.0] n=228      43.1% [36.4, 50.1] n=197  
+  10 to 99            54.5% [48.2, 60.6] n=246      43.4% [37.6, 49.4] n=267  
+  100 to 999          62.4% [56.1, 68.3] n=242      46.4% [40.4, 52.6] n=252  
+  1,000+              75.1% [70.5, 79.2] n=377      44.1% [36.2, 52.2] n=143  
+  overall: indication 49.7%, contraindication 30.5%
+
+  3. logistic regression of a correct answer (SE clustered by drug)
+    M0 relation              indication OR 2.24 [1.93, 2.61]  p=1.4e-25
+    M1 + log co-occurrence   indication OR 1.88 [1.60, 2.20]  p=5.4e-15;  log co-occurrence +0.202 (p=5.4e-67)
+                             share of the relation gap (log odds) accounted for: 22%
+    M2 + name frequencies    indication OR 1.88 [1.59, 2.21]  p=6.5e-14;  log co-occurrence +0.220 (p=6.8e-37)
+                             share of the relation gap (log odds) accounted for: 22%
+
+==============================================================================
+2. ACCURACY BY CO-OCCURRENCE BAND: harder questions, closed book (OLMo-2-1124-7B-Instruct)
+==============================================================================
+  co-occurrences                      indication              contraindication
+  0                   40.0% [32.5, 48.0] n=150      27.7% [21.6, 34.8] n=173  
+  1 to 9              48.1% [35.1, 61.3] n=52       45.7% [30.5, 61.8] n=35   
+  10 to 99            50.0% [38.6, 61.4] n=70       33.8% [23.7, 45.7] n=68   
+  100 to 999          59.0% [46.5, 70.5] n=61       31.1% [21.7, 42.3] n=74   
+  1,000+              82.1% [74.1, 88.0] n=117      42.9% [30.8, 55.9] n=56   
+  overall: indication 56.0%, contraindication 33.0%
+
+  3. logistic regression of a correct answer (SE clustered by drug)
+    M0 relation              indication OR 2.58 [1.94, 3.44]  p=9.7e-11
+    M1 + log co-occurrence   indication OR 2.38 [1.77, 3.20]  p=9.5e-09;  log co-occurrence +0.136 (p=3.2e-10)
+                             share of the relation gap (log odds) accounted for: 9%
+    M2 + name frequencies    indication OR 2.16 [1.60, 2.92]  p=4.5e-07;  log co-occurrence +0.197 (p=9.2e-09)
+                             share of the relation gap (log odds) accounted for: 19%
+
+wrote results/camera_ready/e5_pretraining.json, figures/e5_pretraining

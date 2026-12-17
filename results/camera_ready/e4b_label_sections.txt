@@ -1,0 +1,2 @@
+E4b. WHICH SECTION OF THE FDA LABEL NAMES THE FACT
+skipped: needs work/label_cache and work/gbif_cache (present after the full pipeline run)
