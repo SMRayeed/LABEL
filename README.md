@@ -41,7 +41,8 @@ Large language models (LLMs) learn from that writing. So they may learn what a d
 - ⚖️ **We compare** efficacy and limits *inside the same drug*. So a famous drug cannot skew the result.
 - 🤖 **We test** 7 LLMs on the same facts, from 0.5B to 14B parameters.
 - 📄 **We give** the models a retrieved passage, and we check if it helps.
-- 🧭 **We test** a simple routing rule: ask the FDA label about limits, not prose.
+- 🧬 **We count** each fact in OLMo-2's public pre-training data, to link the text gap to the model gap.
+- 🧭 **We test** routing rules: ask the FDA label about limits, and turn to a second source when the model declines.
 
 We call the gap the **LABEL asymmetry**.
 
@@ -147,9 +148,9 @@ All models run on CPU in fp32. We score each option by its log-probability.
 
 ## 📊 Results
 
-### 1️⃣ Text names uses about twice as often as limits
+### 1️⃣ Text names uses more often than limits, also at equal edge counts
 
-<div align="center"><img src="docs/figures/fig_coverage.png" width="60%" alt="Coverage"></div>
+<div align="center"><img src="docs/figures/fig_odds.png" width="85%" alt="Within-drug odds ratios"></div>
 
 | Source | ✅ Uses named | ⛔ Limits named | Within-drug OR | p |
 |---|---:|---:|---:|---:|
@@ -159,7 +160,17 @@ All models run on CPU in fp32. We score each option by its log-probability.
 
 The PubMed search spends half its budget on adverse effects and contraindications. A single general search gives the same odds ratio (2.77).
 
-**What it means:** in every prose source, a limit is less than half as likely to show up as a use of the same drug.
+PrimeKG lists about 3.3 times as many contraindications as indications, so part of this gap comes from edge counts: a drug with dozens of limits cannot name them all. Holding the drug's edge count equal (conditional logistic regression with one intercept per drug):
+
+| Source | Within drug | Equal edge counts | Drugs with edge counts within 1.5× |
+|---|---:|---:|---:|
+| 📖 Wikipedia | 2.43 | **1.43** | 1.49 |
+| 🔬 PubMed | 2.77 | **1.60** | 1.95 |
+| 📖 + 🔬 Both | 2.19 | **1.40** | 1.52 |
+
+On the same facts of the same drugs, prose favors uses **2.02** times more than the FDA label does (Wikipedia 2.28, PubMed 2.54). Facts and edge counts are identical in both, so edge counts cannot explain this.
+
+**What it means:** prose names a drug's limits less often than its uses, even when the number of facts per relation is held equal.
 
 ### 2️⃣ The FDA label has no gap
 
@@ -178,9 +189,9 @@ The prose gap is widest for drugs with few facts (+13.9 points in Wikipedia for 
 **What it means:** the same matcher finds limits fine in the label. So the gap comes from the prose, not from our matcher.
 One surprise: the label rarely lists these limits in its own *Contraindications* section. They sit in the Boxed Warning, Warnings and Precautions and other sections. Of the 1,172 limits that prose misses, the label names 11.4%, more than twice its rate for missed uses (5.1%).
 
-### 3️⃣ Bigger models learn uses, not limits
+### 3️⃣ Bigger models learn uses, not limits, under every prompt wording
 
-<div align="center"><img src="docs/figures/fig_scale.png" width="60%" alt="Scale"></div>
+<div align="center"><img src="docs/figures/fig_templates.png" width="85%" alt="Accuracy by model size and prompt template"></div>
 
 | Model | ✅ Uses | 🔸 Off-label | ⛔ Limits | Gap |
 |---|---:|---:|---:|---:|
@@ -192,6 +203,8 @@ One surprise: the label rarely lists these limits in its own *Contraindications*
 
 Accuracy in %, closed book, chance = 20%.
 **What it means:** use accuracy climbs with size (+18.3 points from 0.5B to 14B). Limit accuracy stays near chance at every size (+5.0 points).
+
+**Five prompt templates.** The original stems differ by relation, and only the limit stem is negated. Four more templates use one shared frame for both relations, with no negation (shared frame, noun frame, clinical term, plain verb). Across all five templates, from 0.5B to 14B, uses gain 17.0 to 20.8 points and limits gain 3.7 to 7.5 points; no model or template passes **28.0%** on limits. At 14B the gap is 19.8 to 24.2 points, and from 1.5B up it is significant for every template. Removing each option's prior likelihood raises both relations and keeps their order (63.3% to 67.3% vs. 34.3% to 38.5% at 14B).
 
 ### 4️⃣ Harder questions: each model fails in its own way
 
@@ -221,7 +234,7 @@ Accuracy in %, closed book, chance = 20%.
 Pooled over the three 7B to 8B models. On a named passage, the difference between uses and limits is not significant, and every model gains at least as much on limits.
 **What it means:** when the text names the limit, the model reads it just fine. The real problem is that prose rarely names it.
 
-### 6️⃣ Control: the gap is about limits, not about any second relation
+### 6️⃣ Hetionet: two benefit relations
 
 We run the same test on Hetionet, with two *positive* relations: **treats** and **palliates**.
 
@@ -229,9 +242,9 @@ We run the same test on Hetionet, with two *positive* relations: **treats** and 
 |---|---:|---:|---|
 | Named in Wikipedia | 57.3% | 56.1% | 1.05 (p = 0.70) |
 
-Among the 51 drugs with both relations, the within-drug odds ratio is 2.48, but it is not significant once the edge count is held fixed (p = 0.16), and its sign flips across edge-count groups.
+Pooled over drugs the two relations look the same, but within the 51 drugs that have both, the odds ratio is 2.48 [1.21, 5.08], and 2.30 at equal edge counts. With 51 drugs this test reaches 80% power only for odds ratios of 3 or more.
 
-**What it means:** two kinds of "good" facts show no gap. The gap appears only when one side is a risk.
+**What it means:** prose may favor a drug's main use over its other relations in general, so Hetionet does not show that the PrimeKG gap is specific to risk. The FDA label comparison on identical facts (section 1) is the sharper control.
 
 ### 7️⃣ The naming sentence really states the relation
 
@@ -267,7 +280,32 @@ We ask the same 726 harder questions with a passage cut from the drug's whole FD
 | ⚪ Label is silent (211) | 17.1 | 12.2 | −4.9 |
 
 Accuracy in %, pooled over the three 7B to 8B models. When the label names the answer, abstentions also fall by 12.1 points. For ✅ use questions the label adds little (+3.4 when it names them) and hurts when it is silent (−11.0), so uses stay with prose.
-**What it means:** send safety questions to the label, but first check that the label names the condition.
+Over all 346 routed limit questions, the label passage adds **+3.2** points, which is not significant (p = 0.076). Turning to a second source when the model declines helps more:
+
+| Policy (limit questions, pooled) | Correct | Wrong | Declines | vs. prose |
+|---|---:|---:|---:|---:|
+| Prose passage | 26.0 | 16.5 | 57.5 | |
+| Label passage | 29.2 | 16.3 | 54.5 | +3.2 |
+| Label, prose on decline | 35.5 | 19.6 | 44.9 | **+9.5** |
+| Prose, label on decline | 35.1 | 20.0 | 44.9 | **+9.1** |
+| Oracle routing | 32.2 | 15.0 | 52.8 | +6.2 |
+
+**What it means:** send safety questions to the label, check that the label names the condition, and treat a decline as a cue to consult a second source.
+
+### 9️⃣ The pre-training data of OLMo-2 shows the same gap
+
+We count, with the infini-gram API, how often each drug and disease co-occur within 100 tokens in olmo-mix-1124, the public pre-training corpus of OLMo-2.
+
+<div align="center"><img src="docs/figures/fig_exposure.png" width="85%" alt="Pre-training exposure and passage effect"></div>
+
+| | ✅ Uses | ⛔ Limits |
+|---|---:|---:|
+| Co-occur at least once | 63.5% | 49.9% |
+| Median co-occurrences | 11 | 0 |
+
+Within drug the odds ratio is 1.86, and **1.65** at equal edge counts. OLMo-2-7B's accuracy rises with exposure (27.8% vs. 18.5% with no co-occurrence; 69.8% vs. 44.1% at 1,000 or more), and exposure accounts for about a quarter of its accuracy gap (2.16 → 1.77). The API estimates 1,614 of the 3,444 counts; the gap holds on exact counts only (2.04) and when estimated zeros are dropped (1.38).
+
+**What it means:** the gap in prose is also in the data an open LLM learns from, and it explains part of what the model gets wrong.
 
 ---
 
@@ -281,9 +319,15 @@ Accuracy in %, pooled over the three 7B to 8B models. When the label names the a
 
 ---
 
+## 🔁 Camera-ready experiments
+
+The experiments added for the camera-ready version (edge counts, routing policies, prompt templates, formal vs. warning statements, pre-training exposure) live in [`camera_ready/`](camera_ready/), with their outputs in [`results/camera_ready/`](results/camera_ready/). The full result bundle, logs included, is attached to the [v1.0-camera-ready release](https://github.com/SMRayeed/LABEL/releases/tag/v1.0-camera-ready). See [`camera_ready/README.md`](camera_ready/README.md) for the commands.
+
+---
+
 ## ⚠️ Limitations
 
-- 🔗 **Corpus to model is a correlation.** We do not see the models' pretraining data, so we do not show the causal chain. PubMed coverage from abstracts is a lower bound for the full literature.
+- 🔗 **Corpus to model is a correlation.** Co-occurrence within 100 tokens shows that two names appear near each other, not that the text states a contraindication, and OLMo-2 is the only model whose pre-training data we count. PubMed coverage from abstracts is a lower bound for the full literature.
 - 🔤 **String matching.** The matcher can miss paraphrases and match a disease mentioned in passing. The random floor keeps chance matches under 1.3% in prose and 2.9% in labels, and the LLM judge checks that the sentence states the relation.
 - 🤖 **Models and format.** The scaling curve uses one family (Qwen2.5). The harder tests add OLMo-2 and Granite-3.1 at one size each. Multiple choice measures recognition, an upper bound on free-form recall.
 - 🗄️ **Graph granularity.** Even the whole label names only 22.9% of PrimeKG's contraindications, partly because PrimeKG often records a subtype (*adult-onset myasthenia gravis*) while text states the parent (*myasthenia gravis*).
@@ -291,7 +335,7 @@ Accuracy in %, pooled over the three 7B to 8B models. When the label names the a
 
 ## 🔭 Future work
 
-- 🧬 **Trace the pretraining data.** OLMo-2 releases its training data, so the link between corpus and model can be tested directly by counting each fact in the tokens.
+- 🧬 **Read the pre-training contexts.** Classify the passages where a drug and its contraindication co-occur, and compare indications with off-label uses within drug.
 - 📚 **Wider audit.** Full-text articles, clinical guidelines, other languages, and other safety relations such as drug interactions.
 - 💬 **Beyond multiple choice.** Free-form answers and medical LLMs.
 - 🩺 **Clinical review** of facts that no text names, to separate graph granularity from true omission.
